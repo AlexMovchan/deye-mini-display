@@ -2,7 +2,7 @@
 // Константи прошивки. Тут НЕМАЄ і не може бути жодних даних користувача (Wi-Fi, серійник, адреси):
 // усе це вводиться на платі під час налаштування й лежить у NVS (src/settings.cpp).
 
-#define FW_VERSION "0.3.0"
+#define FW_VERSION "0.4.0"
 #define HOSTNAME "deye-mini"
 
 // ── Налаштування: точка доступу й кнопка ──
@@ -77,3 +77,4 @@
 #define LCD_MIRROR_X 0
 #define LCD_MIRROR_Y 0
 #define TP_FLIP_X    0
+#define LCD_LANDSCAPE_FLIP 0  // 1 — горизонтально, але роз'ємом USB-C праворуч (картинка на 180°)

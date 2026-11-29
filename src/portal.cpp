@@ -458,14 +458,14 @@ ui::SetupView view() {
     snprintf(v.region.text, sizeof v.region.text, "Тривоги: %s", cfg.regionName.c_str());
   } else {
     v.region.state = logState == LogState::Found ? ui::Step::Active : ui::Step::Pending;
-    snprintf(v.region.text, sizeof v.region.text, "Тривоги (необов’язково)");
+    snprintf(v.region.text, sizeof v.region.text, "Тривоги · за бажанням");
   }
   if (cfg.outProvider.length()) {
     v.outage.state = ui::Step::Done;
     snprintf(v.outage.text, sizeof v.outage.text, "Графік: черга %s", cfg.outGroup.c_str());
   } else {
     v.outage.state = cfg.regionId.length() ? ui::Step::Active : ui::Step::Pending;
-    snprintf(v.outage.text, sizeof v.outage.text, "Графік (необов’язково)");
+    snprintf(v.outage.text, sizeof v.outage.text, "Графік · за бажанням");
   }
   if (restartAt) snprintf(v.note, sizeof v.note, erased ? "Усе стерто, перезапускаюсь…" : "Збережено, перезапускаюсь…");
   else if (logState == LogState::NotFound)

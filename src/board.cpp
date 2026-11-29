@@ -16,7 +16,7 @@ namespace board {
 
 namespace {
 constexpr spi_host_device_t SPI_HOST_ID = SPI3_HOST;
-constexpr int DRAW_LINES = 32;  // буфер малювання 240×32×2 = 15 КБ (PSRAM немає — малюємо частинами)
+constexpr int DRAW_LINES = 24;  // буфер малювання 320×24×2 = 15 КБ (PSRAM немає — малюємо частинами)
 constexpr int BL_FREQ = 400, BL_BITS = 8;
 
 esp_lcd_panel_handle_t panel = nullptr;
@@ -91,14 +91,18 @@ bool begin() {
   dev.bits_per_pixel = 16;
   if (!ok(esp_lcd_new_panel_st7789(ioh, &dev, &panel), "ST7789") || !ok(esp_lcd_panel_init(panel), "init") ||
       !ok(esp_lcd_panel_invert_color(panel, true), "інверсія") ||  // як у виробника
-      !ok(esp_lcd_panel_mirror(panel, LCD_MIRROR_X, LCD_MIRROR_Y), "дзеркало") ||
+      // Поворот на 90° проти годинникової (MV + MY): верх картинки — уздовж довгого боку, USB-C ліворуч.
+      // Якщо картинка догори дриґом — у config.h поміняти LCD_LANDSCAPE_FLIP.
+      !ok(esp_lcd_panel_swap_xy(panel, true), "поворот") ||
+      !ok(esp_lcd_panel_mirror(panel, LCD_MIRROR_X != LCD_LANDSCAPE_FLIP, LCD_MIRROR_Y == LCD_LANDSCAPE_FLIP),
+          "дзеркало") ||
       !ok(esp_lcd_panel_disp_on_off(panel, true), "увімкнення"))
     return false;
   lv_display_set_flush_cb(display, flush);
 
   pinMode(TP_INT, INPUT);
   if (!Wire.begin(TP_SDA, TP_SCL, 400000)) evlog::add("Сенсор: I2C не запустився");
-  evlog::add("Екран: ST7789 240×320, вільно %u КБ", (unsigned)(ESP.getFreeHeap() / 1024));
+  evlog::add("Екран: ST7789 320×240, вільно %u КБ", (unsigned)(ESP.getFreeHeap() / 1024));
   return true;
 }
 
@@ -117,9 +121,17 @@ bool readTouch(Touch* t) {
   if (Wire.requestFrom((int)TP_ADDR, 5) != 5) return false;
   for (uint8_t& b : d) b = Wire.read();
   t->pressed = (d[0] & 0x0F) > 0;
-  t->x = ((d[1] & 0x0F) << 8) | d[2];
-  t->y = ((d[3] & 0x0F) << 8) | d[4];
-  if (TP_FLIP_X) t->x = W - 1 - t->x;
+  // Сенсор дає координати панелі в портреті (240×320) — переводимо в горизонтальні координати екрана
+  int px = ((d[1] & 0x0F) << 8) | d[2];
+  int py = ((d[3] & 0x0F) << 8) | d[4];
+  if (TP_FLIP_X) px = H - 1 - px;
+  if (!LCD_LANDSCAPE_FLIP) {
+    t->x = W - 1 - py;
+    t->y = px;
+  } else {
+    t->x = py;
+    t->y = H - 1 - px;
+  }
   return true;
 }
 

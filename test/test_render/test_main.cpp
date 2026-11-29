@@ -1,5 +1,5 @@
 // Рендер екранів src/ui.cpp на ПК тим самим LVGL — для звірки з макетами без плати.
-// Картинки 240×320 (PPM) у теку з RENDER_DIR: pio test -e render
+// Картинки 320×240 (PPM) у теку з RENDER_DIR: pio test -e render
 #include <lvgl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,13 +16,13 @@
 void setUp() {}
 void tearDown() {}
 
-static uint16_t fb[240 * 320];
+static uint16_t fb[320 * 240];
 static uint32_t fakeTick = 0;
 
 static void flush(lv_display_t* d, const lv_area_t* a, uint8_t* px) {
   const uint16_t* p = (const uint16_t*)px;
   for (int y = a->y1; y <= a->y2; y++)
-    for (int x = a->x1; x <= a->x2; x++) fb[y * 240 + x] = *p++;
+    for (int x = a->x1; x <= a->x2; x++) fb[y * 320 + x] = *p++;
   lv_display_flush_ready(d);
 }
 
@@ -43,7 +43,7 @@ static void save(const char* name) {
   std::string path = std::string(dir) + "/" + name + ".ppm";
   FILE* f = fopen(path.c_str(), "wb");
   TEST_ASSERT_NOT_NULL(f);
-  fprintf(f, "P6\n240 320\n255\n");
+  fprintf(f, "P6\n320 240\n255\n");
   for (uint16_t c : fb) {
     unsigned char rgb[3] = {(unsigned char)((c >> 11 & 0x1F) * 255 / 31), (unsigned char)((c >> 5 & 0x3F) * 255 / 63),
                             (unsigned char)((c & 0x1F) * 255 / 31)};
@@ -121,8 +121,8 @@ static void test_render_setup() {
   v.wifi.state = ui::Step::Active;
   strcpy(v.wifi.text, "Wi-Fi: чекаю телефон");
   strcpy(v.logger.text, "Логер");
-  strcpy(v.region.text, "Тривоги (необов’язково)");
-  strcpy(v.outage.text, "Графік відключень (необов’язково)");
+  strcpy(v.region.text, "Тривоги · за бажанням");
+  strcpy(v.outage.text, "Графік · за бажанням");
   strcpy(v.note, "Скинути налаштування — утримуйте BOOT 5 с");
   ui::showSetup(v);
   save("setup_start");
@@ -191,8 +191,8 @@ static void test_render_map() {
 int main() {
   lv_init();
   lv_tick_set_cb([]() -> uint32_t { return fakeTick; });
-  lv_display_t* d = lv_display_create(240, 320);
-  static uint16_t buf[240 * 40];
+  lv_display_t* d = lv_display_create(320, 240);
+  static uint16_t buf[320 * 30];
   lv_display_set_buffers(d, buf, nullptr, sizeof buf, LV_DISPLAY_RENDER_MODE_PARTIAL);
   lv_display_set_flush_cb(d, flush);
   ui::begin();
