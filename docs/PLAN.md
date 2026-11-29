@@ -123,6 +123,14 @@ encrypted (as in most such devices) — the README says so.
 - The found address is saved. If the logger stops answering for several cycles in a row, the search repeats
   (the router may have given it another address). During the search — "no data", never "no power".
 
+### New Deye loggers (Modbus TCP)
+
+Loggers with a serial like `D26521388640` (Deye Cloud over MQTTS) have only port 80 open and no Solarman protocol on
+8899; the serial does not fit a V5 frame anyway. Their web page (Network Settings) has a second link: **Link2 →
+Modbus Tcp, Mode "Setting", Port 502** opens a local Modbus TCP server while Link1 keeps the cloud. Since 0.3.0 the
+display reads it (unit 1, function 0x03 only); setup stores `disc::MODBUS_TCP` instead of the serial and discovery
+scans the /24 on port 502. Checked on a real logger 2026-11-29.
+
 ## 7. Networking and memory
 
 - **HTTPS** (mbedTLS, no PSRAM) needs a large contiguous heap block. Only one HTTPS connection at a time, only in

@@ -33,7 +33,7 @@ The on-device interface is in Ukrainian.
     first: open the logger's IP in a browser → Network Settings → **Link2** → Enable, Protocol **Modbus Tcp**,
     Mode **Setting**, Port **502** → Confirm. Leave Link1 ("Deye MQTTS") as is, so the Deye app keeps working.
     In setup enter the serial with or without the "D". Note: any device on your Wi-Fi can then reach the inverter
-    over Modbus TCP — fine for a home network, not for a shared one. *(Support added in 0.3.0, being tested.)*
+    over Modbus TCP — fine for a home network, not for a shared one. *(Since 0.3.0, checked on a real logger 2026-11-29.)*
 
   Three-phase models are not supported yet — the display says so instead of showing wrong numbers.
 - A **NiceMCU-32S-DEV 2.8IPS** board (ESP32, 2.8″ 240×320 touch screen, USB-C).
