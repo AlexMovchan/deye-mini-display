@@ -15,9 +15,28 @@ bool parseSerial(const char* s, uint32_t* out) {
     v = v * 10 + (*p - '0');
     if (++digits > 10 || v > 0xFFFFFFFFULL) return false;
   }
-  if (!digits || !v) return false;
+  if (!digits || !v || v == MODBUS_TCP) return false;
   *out = (uint32_t)v;
   return true;
+}
+
+bool isModbusTcpId(const char* s) {
+  if (!s) return false;
+  while (*s == ' ') s++;
+  if ((s[0] == 'M' || s[0] == 'm') && (s[1] == 'o' || s[1] == 'O')) return true;  // «Modbus TCP» зі сторінки
+  int letters = 0, digits = 0;
+  for (const char* p = s; *p; p++) {
+    if (*p == ' ' || *p == '-') continue;
+    if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z')) {
+      if (digits) return false;  // букви лише на початку
+      letters++;
+    } else if (*p >= '0' && *p <= '9') {
+      digits++;
+    } else {
+      return false;
+    }
+  }
+  return letters <= 2 && digits >= 6 && (letters > 0 || digits > 10);
 }
 
 bool parseReply(const char* s, size_t len, Reply* out) {

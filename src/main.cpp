@@ -9,6 +9,7 @@
 #include <esp_task_wdt.h>
 #include <lvgl.h>
 
+#include "discovery.h"
 #include "board.h"
 #include "config.h"
 #include "event_log.h"
@@ -167,8 +168,10 @@ void setup() {
     evlog::add("Режим налаштування (%s)", forced ? "BOOT" : "налаштувань немає");
     portal::begin(cfg);
   } else {
-    evlog::add("Логер %lu, тривоги: %s", (unsigned long)cfg.loggerSn,
-               cfg.regionId.length() ? cfg.regionName.c_str() : "вимкнено");
+    char loggerName[24];
+    if (cfg.loggerSn == disc::MODBUS_TCP) snprintf(loggerName, sizeof loggerName, "Modbus TCP");
+    else snprintf(loggerName, sizeof loggerName, "%lu", (unsigned long)cfg.loggerSn);
+    evlog::add("Логер %s, тривоги: %s", loggerName, cfg.regionId.length() ? cfg.regionName.c_str() : "вимкнено");
     hasOutage = cfg.outProvider.length() > 0;
     net::beginStation(cfg.ssid, cfg.pass);
     monitor::begin(cfg);

@@ -2,7 +2,7 @@
 // Константи прошивки. Тут НЕМАЄ і не може бути жодних даних користувача (Wi-Fi, серійник, адреси):
 // усе це вводиться на платі під час налаштування й лежить у NVS (src/settings.cpp).
 
-#define FW_VERSION "0.2.9"
+#define FW_VERSION "0.3.0"
 #define HOSTNAME "deye-mini"
 
 // ── Налаштування: точка доступу й кнопка ──
@@ -12,6 +12,7 @@
 
 // ── Логер Solarman ──
 #define LOGGER_PORT          8899
+#define MODBUS_TCP_PORT      502              // новий логер Deye (серійник «D…»): Link2 → Modbus Tcp
 #define MODBUS_SLAVE_ID      1
 #define LOGGER_TIMEOUT_MS    5000             // на один запит
 #define LOGGER_POLL_SECONDS  30

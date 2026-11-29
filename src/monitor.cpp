@@ -1,3 +1,4 @@
+#include "discovery.h"
 #include "monitor.h"
 
 #include <WiFi.h>
@@ -91,7 +92,8 @@ void search() {
     Lock l;
     S.searching = true;
   }
-  evlog::add("Логер: шукаю (серійник %lu)", (unsigned long)cfg.loggerSn);
+  if (cfg.loggerSn == disc::MODBUS_TCP) evlog::add("Логер: шукаю (Modbus TCP, порт 502)");
+  else evlog::add("Логер: шукаю (серійник %lu)", (unsigned long)cfg.loggerSn);
   logger::Found f = logger::discover(cfg.loggerSn, loggerIp, nullptr, nullptr);
   lastSearch = millis();
   Lock l;

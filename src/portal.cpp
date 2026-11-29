@@ -144,7 +144,7 @@ void handleState() {
   l["state"] = logStateName(logState);
   l["done"] = (int)logDone;
   l["total"] = (int)logTotal;
-  if (cfg.loggerSn) l["sn"] = String(cfg.loggerSn);
+  if (cfg.loggerSn) l["sn"] = cfg.loggerSn == disc::MODBUS_TCP ? String("Modbus TCP") : String(cfg.loggerSn);
   l["known"] = cfg.loggerIp != 0;  // логер уже знайдено раніше
   if (logState == LogState::Idle && cfg.loggerIp) l["ip"] = IPAddress(cfg.loggerIp).toString();
   if (logState == LogState::Found || logState == LogState::Unsupported) {
@@ -206,8 +206,11 @@ void handleLogger() {
   String sn = server.arg("sn");
   uint32_t v = 0;
   if (sn.length() && !disc::parseSerial(sn.c_str(), &v)) {
-    server.send(400, "text/plain", "sn");
-    return;
+    if (!disc::isModbusTcpId(sn.c_str())) {
+      server.send(400, "text/plain", "sn");
+      return;
+    }
+    v = disc::MODBUS_TCP;  // новий логер Deye: читаємо по Modbus TCP (порт 502)
   }
   if (v != cfg.loggerSn) cfg.loggerIp = 0;  // інший логер — стара адреса не підходить
   cfg.loggerSn = v;

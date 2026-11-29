@@ -57,9 +57,9 @@ a{color:var(--muted)}
 
   <!-- 2. Логер -->
   <section id="p2" class="hide">
-    <label class="f">Серійний номер логера (SN, до 10 цифр)
+    <label class="f">Серійний номер логера (SN)
       <input type="text" id="sn" inputmode="numeric" autocomplete="off">
-      <span class="mute">На наклейці логера: «SN:» або «Serial No.». Можна лишити порожнім — тоді табло спробує знайти логер саме.</span>
+      <span class="mute">На наклейці логера: «SN:» або «Serial No.» — 10 цифр (Solarman) або «D» і 11 цифр (новий логер Deye; можна лише цифри). Можна лишити порожнім — тоді табло спробує знайти логер саме.</span>
     </label>
     <p></p>
     <div class="box hide" id="logBox">
@@ -212,7 +212,7 @@ $('logGo').onclick = async () => {
   try { await post('/api/logger', {sn: $('sn').value.trim()}); }
   catch (e) {
     $('logBox').classList.remove('hide');
-    $('logLine').innerHTML = '<span class="err">' + (e.message === 'sn' ? 'Серійник — лише цифри, до 10 знаків.' : 'Спершу під’єднайте Wi-Fi.') + '</span>';
+    $('logLine').innerHTML = '<span class="err">' + (e.message === 'sn' ? 'Серійник — як на наклейці: 10 цифр (Solarman) або «D» і 11 цифр (Deye).' : 'Спершу під’єднайте Wi-Fi.') + '</span>';
   }
 };
 $('logNext').onclick = () => show(3);
@@ -233,7 +233,9 @@ function renderLogger() {
     note = (l.soc >= 0 ? `Інвертор відповідає: заряд ${l.soc} %. ` : '') + 'Адресу збережено; якщо роутер видасть логеру іншу, табло знайде його знову саме.';
   } else if (l.state === 'notfound') {
     line = '<span class="err">Логер не знайдено</span>';
-    note = l.sn ? 'Перевірте серійник і що логер у тій самій мережі Wi-Fi, що й табло.' : 'Логер не відповів на автоматичний пошук — введіть серійник з наклейки й спробуйте ще раз.';
+    note = l.sn === 'Modbus TCP'
+      ? 'Логер Deye (серійник «D…»): на сторінці логера в браузері Network Settings → Link2 → Enable, Protocol «Modbus Tcp», Mode «Setting», Port 502 → Confirm. Link1 не змінюйте.'
+      : l.sn ? 'Перевірте серійник і що логер у тій самій мережі Wi-Fi, що й табло.' : 'Логер не відповів на автоматичний пошук — введіть серійник з наклейки й спробуйте ще раз.';
   } else if (l.state === 'unsupported') {
     line = '<span class="err">Інвертор не підтримується</span>';
     note = `Тип: ${esc(l.typeName)} (${l.type}). Табло працює лише з однофазними гібридними Deye (SG0xLP1).`;

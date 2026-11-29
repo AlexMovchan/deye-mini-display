@@ -23,11 +23,18 @@ The on-device interface is in Ukrainian.
 | --- | --- |
 | ![](docs/design/map_both.png) | ![](docs/design/map_no_tomorrow.png) |
 
-> Status: **0.2.9, running on real hardware.** Details: [`docs/PLAN.md`](docs/PLAN.md).
+> Status: **0.3.0, running on real hardware.** Details: [`docs/PLAN.md`](docs/PLAN.md).
 
 ## What you need
 
-- A Deye single-phase hybrid inverter (SG0xLP1 series) with a Solarman Wi-Fi logger answering on local port 8899.
+- A Deye single-phase hybrid inverter (SG0xLP1 series) with a Wi-Fi logger the display can read locally:
+  - a **Solarman** logger (10-digit serial) — local port 8899, works as is;
+  - a **new Deye logger** (serial like `D26521388640`, works with the Deye Cloud app) — enable a second local link
+    first: open the logger's IP in a browser → Network Settings → **Link2** → Enable, Protocol **Modbus Tcp**,
+    Mode **Setting**, Port **502** → Confirm. Leave Link1 ("Deye MQTTS") as is, so the Deye app keeps working.
+    In setup enter the serial with or without the "D". Note: any device on your Wi-Fi can then reach the inverter
+    over Modbus TCP — fine for a home network, not for a shared one. *(Support added in 0.3.0, being tested.)*
+
   Three-phase models are not supported yet — the display says so instead of showing wrong numbers.
 - A **NiceMCU-32S-DEV 2.8IPS** board (ESP32, 2.8″ 240×320 touch screen, USB-C).
 - 2.4 GHz Wi-Fi on the same network as the logger.

@@ -5,6 +5,7 @@
 #include <unity.h>
 
 #include "discovery.h"
+#include "modbus_tcp.h"
 #include "inverter.h"
 #include "kyiv_time.h"
 #include "outage.h"
@@ -175,7 +176,15 @@ static void test_serial() {
   TEST_ASSERT_EQUAL_UINT32(1234567890UL, s);
   TEST_ASSERT_TRUE(disc::parseSerial("1234 567-890", &s));
   TEST_ASSERT_EQUAL_UINT32(1234567890UL, s);
-  TEST_ASSERT_TRUE(disc::parseSerial("4294967295", &s));
+  TEST_ASSERT_TRUE(disc::parseSerial("4294967294", &s));
+  TEST_ASSERT_FALSE(disc::parseSerial("4294967295", &s));  // зарезервовано під MODBUS_TCP
+  // новий логер Deye: буква + 11 цифр — читаємо по Modbus TCP
+  TEST_ASSERT_TRUE(disc::isModbusTcpId("D26521388640"));
+  TEST_ASSERT_TRUE(disc::isModbusTcpId("26521388640"));
+  TEST_ASSERT_TRUE(disc::isModbusTcpId("Modbus TCP"));
+  TEST_ASSERT_FALSE(disc::isModbusTcpId("1234567890"));
+  TEST_ASSERT_FALSE(disc::isModbusTcpId("12A34"));
+  TEST_ASSERT_FALSE(disc::isModbusTcpId(""));
   TEST_ASSERT_FALSE(disc::parseSerial("4294967296", &s));  // не вміщається в uint32
   TEST_ASSERT_FALSE(disc::parseSerial("12345678901", &s));
   TEST_ASSERT_FALSE(disc::parseSerial("", &s));
@@ -415,6 +424,25 @@ static void test_wifi_state() {
   TEST_ASSERT_EQUAL(tiles::Wifi::Off, tiles::wifiState(false, true, -60));
 }
 
+// Modbus TCP: запит «прочитати 1 регістр з 184, unit 1» і відповідь 0x0055 (85 %)
+static void test_modbus_tcp() {
+  uint8_t req[mbtcp::REQUEST_LEN];
+  TEST_ASSERT_EQUAL(12, mbtcp::buildReadRequest(req, 0x1234, 1, 184, 1));
+  const uint8_t expect[] = {0x12, 0x34, 0, 0, 0, 6, 1, 0x03, 0x00, 0xB8, 0x00, 0x01};
+  TEST_ASSERT_EQUAL_UINT8_ARRAY(expect, req, 12);
+  const uint8_t resp[] = {0x12, 0x34, 0, 0, 0, 5, 1, 0x03, 2, 0x00, 0x55};
+  uint16_t v = 0;
+  TEST_ASSERT_EQUAL(0, mbtcp::frameLength(resp, 5));
+  TEST_ASSERT_EQUAL(11, mbtcp::frameLength(resp, sizeof resp));
+  TEST_ASSERT_TRUE(mbtcp::parseReadResponse(resp, sizeof resp, 0x1234, 1, 1, &v) == mbtcp::Result::Ok);
+  TEST_ASSERT_EQUAL(85, v);
+  TEST_ASSERT_TRUE(mbtcp::parseReadResponse(resp, 10, 0x1234, 1, 1, &v) == mbtcp::Result::Incomplete);
+  TEST_ASSERT_TRUE(mbtcp::parseReadResponse(resp, sizeof resp, 0x1235, 1, 1, &v) == mbtcp::Result::WrongTransaction);
+  TEST_ASSERT_TRUE(mbtcp::parseReadResponse(resp, sizeof resp, 0x1234, 1, 2, &v) == mbtcp::Result::BadFrame);
+  const uint8_t exc[] = {0x12, 0x34, 0, 0, 0, 3, 1, 0x83, 0x02};
+  TEST_ASSERT_TRUE(mbtcp::parseReadResponse(exc, sizeof exc, 0x1234, 1, 1, &v) == mbtcp::Result::ModbusException);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_v5_requests_match_pysolarmanv5);
@@ -436,5 +464,6 @@ int main() {
   RUN_TEST(test_outage_parse);
   RUN_TEST(test_outage_map);
   RUN_TEST(test_wifi_state);
+  RUN_TEST(test_modbus_tcp);
   return UNITY_END();
 }
